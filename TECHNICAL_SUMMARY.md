@@ -15,11 +15,11 @@ Multimodal AI-powered medical diagnostic assistant built with LangGraph-orchestr
 - **FastAPI REST API** with async endpoints + CORS support
 - **LangGraph** state machine orchestrating 5+ specialized agent nodes
 - **Qdrant** vector database (disk/memory/remote modes) for RAG retrieval
-- **Gemini API** (primary LLM + embeddings) with **OpenRouter** fallback
-- **PyTorch** + **Transformers** for local **ViT** image classification
+- **DeepSeek-R1** (Reasoning LLM) via Ollama
+- **Llava v1.6** (Vision LLM) for full medical image analysis
+- **Kokoro** (SOTA TTS) + **faster-whisper** (STT) for voice interaction
 - **Docling** for PDF→Markdown parsing with chunking
 - **Brave Search API** for real-time web medical information
-- **faster-whisper** (STT) + **Piper-TTS** (voice synthesis)
 
 **Frontend (Angular 19)**
 
@@ -38,30 +38,27 @@ Multimodal AI-powered medical diagnostic assistant built with LangGraph-orchestr
 - Routes queries to specialized agents based on input type (text/image/multimodal)
 - Keyword detection for temporal queries → triggers web search
 
-**2. Vision Agent (ViT)**
-
-- Fine-tuned vit-xray-pneumonia model for chest X-ray classification
-- Returns prediction label + confidence score (0-1 scale)
-- CUDA/CPU device abstraction
+**2. Vision Agent (Llava)**
+- **Llava v1.6 (7B)**: Multimodal LLM via Ollama
+- Full image description ("Visual Question Answering") rather than simple classification
+- Can detect pneumonia, fractures, and anomalies with detailed location context
 
 **3. RAG Agent (Document Retrieval)**
-
 - Chunks PDFs into 1500-char semantic windows with 200-char overlap
-- Gemini embeddings (768D) with local sentence-transformer fallback
-- Cross-encoder reranking (ms-marco-MiniLM-L-6-v2)
+- **BAAI/bge-base-en-v1.5** embeddings (SOTA on MTEB)
+- **Qdrant** similarity search with re-ranking
 - Query expansion for medical terminology
 
-**4. Web Search Agent**
-
+**4. Web Search Agent (Brave)**
 - Brave Search integration for current medical guidelines
 - Auto-enhancement with authoritative sources (NIH/CDC/WHO/PubMed)
 - Relevance filtering + deduplication with RAG sources
-- Triggered on: low RAG confidence (<0.5), temporal keywords, or zero results
+- Triggered on: low RAG confidence or temporal keywords
 
-**5. Synthesis Agent (LLM)**
-
-- Multi-source context combination (RAG + Web + Vision)
-- Pydantic schema validation for structured outputs
+**5. Synthesis Agent (DeepSeek-R1)**
+- **DeepSeek-R1-Distill-Llama-8B**: State-of-the-art reasoning model
+- Generates "Reasoning Traces" (`<think>` tags) to plan answers before checking context
+- Multi-source synthesis (RAG + Web + Vision description)
 - Logprob extraction for LLM confidence scoring
 - Citation tracking with inline references
 

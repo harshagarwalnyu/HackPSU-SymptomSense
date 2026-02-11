@@ -1,0 +1,27 @@
+# Version control
+.git
+.gitignore
+
+# Dependencies
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.venv
+venv
+node_modules
+
+# Data & Models
+data/
+backend/data/
+*.onnx
+*.gguf
+*.pt
+*.bin
+*.h5
+
+# OS & IDE
+.idea
+.vscode
+.DS_Store
+Thumbs.db

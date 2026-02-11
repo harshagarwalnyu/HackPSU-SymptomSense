@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Data (runtime-generated, do not commit)
+data/qdrant_db/
+data/ollama/
+data/hitl_queue/
+data/hitl_queue_test/
+backend/data/
+
+# Exported metrics
+*.prom
+
+# Node / Frontend
+node_modules/
+
+# Docker
+docker-compose.override.yml
+
+# Misc
+*.log
+*.bak
+*.tmp
+models/*.onnx
+models/*.bin
+
+# Tool Caches
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/

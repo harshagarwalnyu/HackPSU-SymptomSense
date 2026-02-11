@@ -11,24 +11,14 @@
 # Verify backend is running
 curl http://localhost:8000/health  # Should return {"status":"ok"}
 
-# Choose your frontend:
-# Option A: AngularJS (Recommended - Modern UI with voice/image)
-curl http://localhost:4200/        # Should return HTML
-
-# Option B: Legacy Vanilla JS
+# Verify frontend (Legacy Vanilla JS)
 curl http://localhost:3000/        # Should return HTML
 
 # If not running, see "Start Services" below
 ```
 
-### Step 2: Open Browser (10 seconds)
-```
-# AngularJS Frontend (Recommended):
-http://localhost:4200/
-
-# OR Legacy Frontend:
+# Legacy Frontend:
 http://localhost:3000/public/
-```
 
 ---
 
@@ -42,22 +32,10 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 # Wait for: "Application startup complete"
 ```
 
-### Terminal 2 - Frontend (Choose One)
-
-#### Option A: AngularJS Frontend (Recommended)
+### Terminal 2 - Frontend
 ```bash
-cd /Users/AshishR_T/Desktop/hackPSU/agentic-med-assistant/angularJS
-npm install --legacy-peer-deps  # First time only
-npm run start:local
-
-# Opens at: http://localhost:4200
-# Features: Voice input, image upload, session management, modern UI
-```
-
-#### Option B: Legacy Vanilla JS Frontend
-```bash
-cd /Users/AshishR_T/Desktop/hackPSU/agentic-med-assistant/frontend
-python3 -m http.server 3000
+cd frontend
+python -m http.server 3000
 
 # Opens at: http://localhost:3000/public/
 # Features: Basic text/image input

@@ -87,11 +87,10 @@ All answers include:
 ### Technology Stack
 
 #### **Frontend** 🎨
-- **Angular 20** - Latest standalone components architecture
-- **TypeScript** (strict mode) - Type-safe development
-- **RxJS** - Reactive programming for async operations
+- **Vanilla JavaScript** - Lightweight and fast
+- **HTML5/CSS3** - Standard web technologies
 - **Web Speech API** - Browser-native voice input
-- **Custom UI** - Medical-themed responsive design with gradient backgrounds
+- **Custom UI** - Medical-themed responsive design
 
 #### **Backend Core** 🚀
 - **FastAPI** - High-performance async Python framework
@@ -100,15 +99,9 @@ All answers include:
 - **Uvicorn** - ASGI server with automatic reloading
 
 #### **AI/ML Models** 🤖
-- **Gemini 2.5 Flash** - Primary LLM for reasoning (Google Generative AI)
-  - Temperature: 0.3 for consistency
-  - Max tokens: 2048
-  - Logprobs enabled for confidence analysis
-- **ViT (Vision Transformer)** - Medical image classification
-  - Pre-trained on chest X-ray datasets
-  - Fine-tuned for NORMAL/PNEUMONIA detection
-  - 50%+ confidence threshold for predictions
-- **text-embedding-005** - Gemini embedding model for semantic search (768 dimensions)
+- **DeepSeek-R1 (Distill-Llama-8B)** - SOTA Reasoning Engine via Ollama
+- **Llava v1.6 (7B)** - Multimodal Visual Q&A
+- **BAAI/bge-m3** - State-of-the-Art embeddings (1024d)
 - **Cross-Encoder Reranker** - Sentence-transformers for passage re-ranking
 
 #### **Document Processing** 📄
@@ -128,11 +121,9 @@ All answers include:
 
 #### **Voice Processing** 🎤
 - **Faster Whisper** - Optimized speech-to-text
-  - Small model (244MB) for speed
-  - CPU-optimized inference
-- **Piper TTS** - Neural text-to-speech
-  - en_US-amy-medium voice
-  - ONNX runtime for efficiency
+- **Kokoro (v1.0)** - State-of-the-Art Neural TTS
+  - 82M parameters, near-human quality
+  - ONNX runtime for sub-200ms latency
 
 #### **External APIs** 🌐
 - **Brave Search API** - Privacy-focused web search
@@ -147,6 +138,19 @@ All answers include:
 - **structlog** - JSON-formatted logging for observability
 - **GitHub Actions** - CI/CD with Ruff, mypy, pytest
 - **ngrok** - Public tunnel for demo deployment
+
+#### **Development Standards** 🛡️
+- **Ruff** - Strict linting and formatting
+- **Mypy** - Static type checking
+- **Bandit** - Security vulnerability scanning
+- **Pre-commit** - Git hooks to enforce quality before commits
+
+To set up the development environment:
+```bash
+pip install pre-commit
+pre-commit install
+```
+
 
 ---
 

@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend.app.core.settings import Settings
-from backend.app.core.logging import configure_logging
-from backend.app.services.docling_service import parse_pdf_to_markdown
-from backend.app.services.rag_service import GeminiClient, GeminiRetriever, chunk_markdown
-from backend.app.storage.qdrant_client import ensure_collection, init_qdrant
+from backend.app.config import Settings
+from backend.app.observability import configure_logging
+from backend.app.services.content import parse_pdf_to_markdown, chunk_markdown
+from backend.app.services.ai import GeminiClient, GeminiRetriever
+from backend.app.database import ensure_collection, init_qdrant
 
 configure_logging()
 logger = structlog.get_logger(__name__)

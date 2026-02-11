@@ -9,7 +9,7 @@ dev:
 	uvicorn backend.app.main:app --reload --host 0.0.0.0 --port 8000
 
 run:
-	cd infra && docker compose up --build
+	docker compose up --build
 
 ingest:
 	$(VENVPY) scripts/ingest_data.py

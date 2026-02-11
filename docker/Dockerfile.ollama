@@ -1,0 +1,11 @@
+FROM ollama/ollama:latest
+
+# Copy the entrypoint script
+COPY ollama_entrypoint.sh /entrypoint.sh
+
+# Fix line endings and set permissions
+RUN apt-get update && apt-get install -y sed && \
+    sed -i 's/\r$//' /entrypoint.sh && \
+    chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/bin/bash", "/entrypoint.sh"]

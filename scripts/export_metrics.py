@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend.app.telemetry.metrics import latest_metrics
+from backend.app.observability import latest_metrics
 
 
 def export(output: str = "metrics.prom") -> Path:

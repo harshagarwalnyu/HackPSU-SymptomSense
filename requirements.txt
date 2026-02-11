@@ -16,7 +16,10 @@ structlog>=24.1.0
 prometheus-client>=0.21.0
 
 # LLM & orchestration
+
+# LLM & orchestration
 langchain>=0.3.0
+langchain-ollama>=0.2.0
 langgraph>=0.2.0
 google-generativeai>=0.5.2
 langchain-google-genai>=1.0.4
@@ -33,13 +36,28 @@ torch>=2.3.0  # Base PyTorch
 torchvision>=0.18.0  # For vision models
 transformers>=4.44.0  # For ViT and other models
 Pillow>=10.3.0  # Image processing
+
+# Embeddings
 sentence-transformers>=3.0.0  # For cross-encoder reranking
+fastembed
+chromadb
 
 # Speech services
 faster-whisper>=1.0.0  # STT
-piper-tts>=1.2.0  # TTS
+kokoro-onnx>=0.3.0  # SOTA TTS
+soundfile>=0.12.1   # Audio processing
 
 # Utilities
 tenacity>=8.2.0  # Retries
 aiofiles>=23.2.0  # Async file ops
+requests>=2.31.0 # Standard requests library (used in privacy/patches)
 
+# Open Source Fallbacks
+duckduckgo-search>=6.0.0
+
+# Federated Learning (The Sentry)
+flwr>=1.7.0
+numpy>=1.24.0
+
+# Model Context Protocol (The Sentry)
+mcp[cli]>=0.1.0
