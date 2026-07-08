@@ -1,7 +1,8 @@
 import asyncio
-import httpx
 import time
-import json
+
+import httpx
+
 
 async def send_request(client, query_id):
     url = "http://localhost:8000/api/process_input"
@@ -21,7 +22,7 @@ async def main():
     async with httpx.AsyncClient() as client:
         tasks = [send_request(client, i) for i in range(10)]
         results = await asyncio.gather(*tasks)
-    
+
     success_count = sum(1 for r in results if r)
     print(f"\n📊 Results: {success_count}/10 successful")
 

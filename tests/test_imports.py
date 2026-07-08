@@ -1,8 +1,8 @@
 """Import smoke test — validates that all modules load without circular imports
 or broken paths after the rag_service.py split and file reorganization."""
 
-import sys
 import os
+import sys
 
 # Ensure the backend package is importable
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -13,9 +13,9 @@ def test_core_imports():
 
 def test_service_imports():
     """Service modules should import cleanly."""
-    from backend.app.ai_service import GeminiClient, GeminiRetriever
-    from backend.app.workflow_service import ConfidenceService, HITLService, NLGService
-    
+    from backend.app.ai_service import GeminiClient
+    from backend.app.workflow_service import ConfidenceService
+
     assert GeminiClient is not None
     assert ConfidenceService is not None
     print("  ✓ service imports OK")

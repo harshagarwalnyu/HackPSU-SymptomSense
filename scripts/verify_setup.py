@@ -2,6 +2,7 @@
 import shutil
 from pathlib import Path
 
+
 def check_command(command, crucial=False):
     """Check if a command exists in the system PATH."""
     path = shutil.which(command)
@@ -77,12 +78,12 @@ def main():
     # Determine which frontend is available
     angular_path = Path("angularJS")
     legacy_path = Path("frontend")
-    
+
     if angular_path.exists():
         print(f"[OK] AngularJS frontend found at {angular_path}")
     else:
         print("[NOTE] AngularJS frontend folder ('angularJS') not found.")
-    
+
     if legacy_path.exists():
         print(f"[OK] Legacy Vanilla JS frontend found at {legacy_path}")
         # Check if index.html exists
@@ -93,7 +94,7 @@ def main():
     # 4. Environment Variables
     print("\n--- Environment Variables ---")
     check_env_vars()
-    
+
     print("\n=== Verification Complete ===")
 
 if __name__ == "__main__":

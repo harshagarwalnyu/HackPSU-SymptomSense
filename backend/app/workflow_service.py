@@ -140,10 +140,10 @@ class ConfidenceService:
                     "confidence_contradiction",
                     image_conf=image_conf,
                     rag_conf=rag_conf,
-                msg=(
-                    "High image confidence but low RAG confidence. "
-                    "Penalizing overall score."
-                ),
+                    msg=(
+                        "High image confidence but low RAG confidence. "
+                        "Penalizing overall score."
+                    ),
                 )
                 overall = min(overall, 0.5)
 
