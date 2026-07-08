@@ -1,8 +1,7 @@
 
-import requests
-import time
 import sys
-import json
+
+import requests
 
 BASE_URL = "http://localhost:8000"
 
@@ -25,7 +24,7 @@ def check_health():
 
 def check_qdrant_connection():
     # probing via a custom endpoint if exists, or inferring from logs/health
-    # specific project might not have a direct qdrant check endpoint exposed, 
+    # specific project might not have a direct qdrant check endpoint exposed,
     # but /health usually covers DB checks.
     # We will assume check_health covers it, or try a search if possible.
     pass
@@ -34,7 +33,7 @@ def check_inference():
     # Test a simple RAG or Reasoning query
     payload = {
         "text_query": "What are the symptoms of flu?",
-        "task_types": ["general_chat"] 
+        "task_types": ["general_chat"]
     }
     try:
         # Using the process_input endpoint as seen in main.py
@@ -57,9 +56,9 @@ def main():
     print("Starting Deep Verification...")
     if not check_health():
         sys.exit(1)
-    
+
     check_inference()
-    
+
     print("\nVerification Complete.")
 
 if __name__ == "__main__":

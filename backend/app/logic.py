@@ -22,7 +22,9 @@ logger = structlog.get_logger(__name__)
 
 
 async def classify_input(
-    state: dict[str, Any], *, settings: Settings  # noqa: ARG001
+    state: dict[str, Any],
+    *,
+    settings: Settings,  # noqa: ARG001
 ) -> dict[str, Any]:
     """Input classification node."""
     text_query = (state.get("text_query") or "").strip()

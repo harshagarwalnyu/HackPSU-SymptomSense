@@ -1,11 +1,12 @@
 
 import asyncio
 import logging
-from unittest.mock import AsyncMock, MagicMock
+import os
 
 # Adjust path to include project root
 import sys
-import os
+from unittest.mock import AsyncMock, MagicMock
+
 sys.path.append(os.getcwd())
 
 from backend.app.agents.graph import build_graph
@@ -20,10 +21,10 @@ async def main():
 
     # MOCK SERVICES
     mock_settings = Settings()
-    
+
     # Mock Retriever (Synchronous!)
     mock_retriever = MagicMock()
-    
+
     # Mock Chunk Object
     class MockChunk:
         def __init__(self, text, score, metadata):
@@ -35,16 +36,16 @@ async def main():
     mock_retriever.retrieve.return_value = [
         MockChunk(text="Ibuprofen can worsen CKD.", score=0.9, metadata={"source": "doc1"})
     ]
-    
+
     # Mock Gemini (LLM) - SYNCHRONOUS
     # rag_service.py: generate_content and generate_with_fallback are sync methods
     mock_gemini = MagicMock()
-    
+
     # Mock response for reasoning (generate_content returns object with .text)
     mock_response = MagicMock()
     mock_response.text = "ANALYSIS: The documents say X.\nSTRATEGY: Mention X."
     mock_gemini.generate_content.return_value = mock_response
-    
+
     # Mock response for final generation (generate_with_fallback returns str)
     mock_gemini.generate_with_fallback.return_value = '{"answer": "Final Answer", "citations": [], "follow_up": [], "warnings": []}'
 
@@ -74,7 +75,7 @@ async def main():
         "text_query": "Is Ibuprofen safe for CKD?",
         "task_types": ["document_query"], # Force path to document_rag
     }
-    
+
     # Run the graph
     events = []
     async for event in graph.astream(initial_state):
@@ -94,13 +95,13 @@ async def main():
 
     # TEST CASE 2: Self-Correction (Fallback Search)
     print("\n[TEST 2] Self-Correction Flow (RAG miss)")
-    
+
     mock_retriever_empty = MagicMock()
     mock_retriever_empty.retrieve.return_value = [] # Empty results
-    
+
     graph_2 = build_graph(
         settings=mock_settings,
-        retriever=mock_retriever_empty, 
+        retriever=mock_retriever_empty,
         gemini=mock_gemini,
         vit=MagicMock(),
         brave_service=mock_brave,
@@ -109,7 +110,7 @@ async def main():
         hitl_service=MagicMock(),
         orchestrator=MagicMock(),
     )
-    
+
     input_state_2 = {
         "text_query": "Unknown disease X treatment",
         "task_types": ["document_query"],
@@ -123,7 +124,7 @@ async def main():
             if key == "reasoning":
                 needs_search = value.get("needs_fallback_search")
                 print(f"   Needs Search: {needs_search}")
-    
+
     # Expected: document_rag -> reasoning -> web_search -> reasoning -> final_generation
     if "web_search" in events_2:
         print("✅ Test 2 Passed: Web Search triggered.")

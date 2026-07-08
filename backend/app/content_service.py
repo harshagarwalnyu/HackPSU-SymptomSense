@@ -243,7 +243,9 @@ def _parse_with_unstructured(path: Path) -> str:
 
 
 def chunk_markdown(
-    markdown: str, max_chars: int = 1500, overlap: int = 200  # noqa: ARG001
+    markdown: str,
+    max_chars: int = 1500,
+    overlap: int = 200,  # noqa: ARG001
 ) -> list[str]:
     """Split markdown into overlapping windows with preference for headings."""
     if not markdown:

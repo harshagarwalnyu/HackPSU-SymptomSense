@@ -25,7 +25,7 @@ try:
     from app.config import Settings
 except Exception as e:
     print("Failed to import Settings from backend.app.core.settings:", e)
-    raise 
+    raise
 
 s = Settings()
 print("Loaded settings from .env (via pydantic-settings):")
