@@ -25,3 +25,21 @@ jobs:
 
       - name: Ruff format check
         run: ruff format --check backend/app --config backend/pyproject.toml
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies (no torch or models needed)
+        run: >-
+          pip install pytest structlog pydantic pydantic-settings httpx tenacity
+          qdrant-client langgraph langchain-core langchain-ollama google-generativeai
+
+      - name: Safety tests
+        run: pytest tests/test_safety.py -q

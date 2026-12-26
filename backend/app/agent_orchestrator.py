@@ -264,7 +264,9 @@ class AgentOrchestrator:
 
         # Add image context if available
         if image_analysis:
-            pred = image_analysis.get("prediction", "Unknown")
+            pred = image_analysis.get("full_description") or image_analysis.get(
+                "label", "Unknown"
+            )
             conf = image_analysis.get("confidence", 0)
             weight = agent_weights.get("image", 0)
             prompt_parts.append(
@@ -310,6 +312,7 @@ Based on the above sources, provide a comprehensive answer to the query.
 - Confidence level: {conf_level}
 - Tone: Professional yet conversational
 - DO NOT add unnecessary disclaimers about being an AI
+- If the symptoms could be an emergency, first say to call emergency services
 - Focus on providing accurate, actionable medical information
 
 Generate a clear, natural language response:

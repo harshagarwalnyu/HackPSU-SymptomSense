@@ -86,7 +86,7 @@ class GeminiClient:
         else:
             self._generative_model = None
             self._ollama_llm = ChatOllama(
-                base_url=settings.OLLAMA_BASE_URL,
+                base_url=settings.OLLAMA_BASE_URL.rstrip("/").removesuffix("/v1"),
                 model=settings.OLLAMA_MODEL,
                 temperature=0.3,
             )

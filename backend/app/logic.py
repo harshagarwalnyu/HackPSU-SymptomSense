@@ -432,16 +432,9 @@ USER QUERY:
 {question}
 """
     try:
-        # Check if we can use structured output natively
-        if hasattr(gemini, "_generative_model") and gemini._generative_model:
-            # Bypass wrapper for structured output if possible
-            response = await gemini._generative_model.generate_content_async(
-                prompt, generation_config={"response_mime_type": "application/json"}
-            )
-            raw = response.text
-        else:
-            # Fallback
-            raw = await gemini.generate_async(prompt)
+        raw = await gemini.generate_async(prompt)
+        # Reasoning models (deepseek-r1) prefix their chain of thought
+        raw = raw.split("</think>")[-1].strip()
 
     except Exception as exc:
         logger.exception("final_generation_failed", error=str(exc))
@@ -467,8 +460,9 @@ USER QUERY:
             rag_sources.append(
                 {
                     "label": f"doc{i}",
-                    "source": doc.get("source", "unknown"),
-                    "source_file": doc.get("source", "unknown"),
+                    "source": doc.get("citation", "unknown"),
+                    "source_file": doc.get("citation", "unknown"),
+                    "text": doc.get("text", ""),
                     "score": state.get("rag_scores", [])[i - 1]
                     if state.get("rag_scores")
                     and len(state.get("rag_scores", [])) > i - 1
@@ -572,6 +566,13 @@ USER QUERY:
 # -------------------------------------------------------------------------
 
 
+MEDICAL_NOTICE = (
+    "This is not medical advice. If you have chest pain, trouble breathing, "
+    "heavy bleeding, signs of a stroke, thoughts of self-harm or anything else "
+    "that feels urgent, call your local emergency number now."
+)
+
+
 async def confidence_verification(
     state: dict[str, Any], *, settings: Settings
 ) -> dict[str, Any]:
@@ -606,5 +607,8 @@ async def confidence_verification(
         quoted = formatted.replace("\n", "\n> ")
         note_block = "\n\n> **Confidence Notes**\n> " + quoted
         state["final_answer"] = f"{state.get('final_answer', '').strip()}" + note_block
+    state["final_answer"] = (
+        f"{state.get('final_answer', '').strip()}\n\n**{MEDICAL_NOTICE}**"
+    )
     state["warnings"] = warnings
     return state
