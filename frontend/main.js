@@ -54,6 +54,14 @@ recordBtn.addEventListener('click', async () => {
   }
 });
 
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+}
+
+function safeUrl(url) {
+  return /^https?:\/\//i.test(url || '') ? escapeHtml(url) : '#';
+}
+
 async function buildPayload() {
   const payload = { text_query: textQuery.value.trim() || null, image_base64: null };
   if (imageInput.files.length > 0) {
@@ -74,7 +82,7 @@ async function fileToDataURL(file) {
 
 function renderAnswer(result) {
   lastAnswer = result.answer || '';
-  answerEl.innerHTML = `<div class="answer-text">${lastAnswer}</div>`;
+  answerEl.innerHTML = `<div class="answer-text">${escapeHtml(lastAnswer)}</div>`;
 
   // Show confidence profile if available
   if (result.confidence_profile) {
@@ -107,7 +115,7 @@ function renderCitations(citations) {
     return;
   }
   citationsEl.innerHTML = '<h3>Citations</h3>' +
-    '<ul>' + citations.map((citation) => `<li>${citation.label}: ${citation.source || 'unknown'}</li>`).join('') + '</ul>';
+    '<ul>' + citations.map((citation) => `<li>${escapeHtml(citation.label)}: ${escapeHtml(citation.source || 'unknown')}</li>`).join('') + '</ul>';
 }
 
 function renderWarnings(warnings) {
@@ -116,7 +124,7 @@ function renderWarnings(warnings) {
     return;
   }
   warningsEl.innerHTML = '<h3>Warnings</h3>' +
-    '<ul>' + warnings.map((warning) => `<li>${warning}</li>`).join('') + '</ul>';
+    '<ul>' + warnings.map((warning) => `<li>${escapeHtml(warning)}</li>`).join('') + '</ul>';
 }
 
 function renderFollowUp(items) {
@@ -125,7 +133,7 @@ function renderFollowUp(items) {
     return;
   }
   followUpEl.innerHTML = '<h3>Follow-up</h3>' +
-    '<ul>' + items.map((item) => `<li>${item}</li>`).join('') + '</ul>';
+    '<ul>' + items.map((item) => `<li>${escapeHtml(item)}</li>`).join('') + '</ul>';
 }
 
 function renderImageAnalysis(analysis) {
@@ -134,7 +142,7 @@ function renderImageAnalysis(analysis) {
     return;
   }
   const confidence = analysis.confidence ? ` (${(analysis.confidence * 100).toFixed(1)}%)` : '';
-  imageAnalysisEl.innerHTML = `<h3>Image Analysis</h3><p>${analysis.label}${confidence}</p>`;
+  imageAnalysisEl.innerHTML = `<h3>Image Analysis</h3><p>${escapeHtml(analysis.label)}${confidence}</p>`;
 }
 
 function renderConfidence(profile, hitlFlagged) {
@@ -166,8 +174,8 @@ function renderWebSources(webSources) {
   let html = '<h3>🌐 Web Sources</h3><ul class="web-sources">';
   webSources.forEach((source, i) => {
     html += `<li>
-      <strong>[web${i + 1}]</strong> <a href="${source.url}" target="_blank">${source.title}</a>
-      <br><small>${source.snippet}</small>
+      <strong>[web${i + 1}]</strong> <a href="${safeUrl(source.url)}" target="_blank" rel="noopener">${escapeHtml(source.title)}</a>
+      <br><small>${escapeHtml(source.snippet)}</small>
     </li>`;
   });
   html += '</ul>';
@@ -179,7 +187,7 @@ function renderWebSources(webSources) {
 }
 
 function renderError(error) {
-  warningsEl.innerHTML = `<strong>Error:</strong> ${error.message || String(error)}`;
+  warningsEl.innerHTML = `<strong>Error:</strong> ${escapeHtml(error.message || String(error))}`;
 }
 
 function toggleBusy(isBusy) {

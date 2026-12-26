@@ -145,3 +145,11 @@ button:disabled {
 .answer-text {
   line-height: 1.6;
 }
+
+.answer-text {
+  white-space: pre-wrap;
+}
+
+.answer-text > div {
+  white-space: normal;
+}
