@@ -3,7 +3,7 @@
 VENVPY ?= python
 
 setup:
-	cd backend && pip install uv && uv pip install -e . --system
+	pip install uv && uv pip install -r requirements.txt --system
 
 dev:
 	uvicorn backend.app.main:app --reload --host 0.0.0.0 --port 8000

@@ -2,17 +2,20 @@
 
 **A multi-agent, confidence-aware medical diagnostic assistant — built at HackPSU.**
 
+Team: most of the code was written by [Ashish-Reddy-T](https://github.com/Ashish-Reddy-T), with [harshagarwalnyu](https://github.com/harshagarwalnyu).
+
 SymptomSense analyzes text, image, and voice symptom input through a LangGraph-orchestrated pipeline of specialized agents (vision, retrieval, web search, synthesis, confidence verification) and reports a transparent, multi-dimensional confidence score instead of a single overconfident answer. Low-confidence cases are automatically flagged for human-in-the-loop (HITL) review.
 
 > This is a hackathon prototype. It is not a medical device and must not be used for real diagnosis.
+> It gives no medical advice. In an emergency, call your local emergency number.
 
 ## Features
 
 - **Multi-modal input** — text symptom queries, medical images (e.g. chest X-rays), and voice (speech-to-text).
 - **Agentic pipeline** — LangGraph state machine routing between vision analysis, RAG document retrieval, live web search, and answer synthesis.
-- **Confidence scoring** — combines image-model confidence, RAG retrieval relevance, and LLM reasoning confidence into a single weighted profile.
-- **Human-in-the-loop safety** — responses below a configurable confidence threshold are queued for expert review (`backend/data/hitl_queue/`).
-- **Hybrid knowledge retrieval** — Qdrant vector search over ingested medical literature, with live Brave Search fallback for time-sensitive queries.
+- **Confidence scoring** — weights RAG retrieval scores with image and LLM terms. The image (0.85) and LLM (0.75) terms are fixed placeholders, not measured model confidence. Answers with no retrieved evidence are always rated low.
+- **Human-in-the-loop safety** — responses below a configurable confidence threshold are queued for expert review (`data/hitl_queue/`, relative to where the server starts).
+- **Hybrid knowledge retrieval** — Qdrant vector search over ingested medical literature, with a web search fallback (Brave if a key is set, otherwise DuckDuckGo) when retrieval finds nothing. The query text is sent to that service.
 - **Text-to-speech** — Kokoro-based voice output for responses.
 - **Observability** — structured logging (`structlog`) and Prometheus metrics exposed at `/metrics`.
 
@@ -22,7 +25,7 @@ SymptomSense analyzes text, image, and voice symptom input through a LangGraph-o
 |---|---|
 | API | FastAPI, Uvicorn, Pydantic v2 |
 | Orchestration | LangGraph, LangChain |
-| LLM | Google Gemini (`google-generativeai`), OpenRouter fallback |
+| LLM | Google Gemini (`google-generativeai`) if a key is set, otherwise local Ollama |
 | Vector store | Qdrant |
 | Document parsing | Docling (primary), Unstructured (fallback) |
 | Vision | PyTorch / torchvision / transformers (ViT for chest X-ray classification) |
@@ -48,7 +51,8 @@ infra/            ngrok and Qdrant config
 ### Prerequisites
 
 - Python 3.11+
-- A Gemini API key (required) — see `.env.example`
+- A Gemini API key, or a local [Ollama](https://ollama.com) server — see `.env.example`
+- Image analysis always uses an Ollama vision model
 - Optional: Brave Search API key for live web search fallback
 
 ### Install
@@ -59,7 +63,7 @@ cd HackPSU-SymptomSense
 cp .env.example .env   # fill in GEMINI_API_KEY and any optional keys
 
 pip install uv
-cd backend && uv pip install -e . --system && cd ..
+uv pip install -r requirements.txt --system
 ```
 
 ### Run (local)
@@ -97,8 +101,10 @@ docker compose up --build
 Ingest the medical knowledge base before running RAG queries:
 
 ```bash
-python scripts/ingest_data.py
+python scripts/ingest_data.py   # reads data/knowledge_base/*.pdf
 ```
+
+Ingestion writes to `data/qdrant_db`. Set `QDRANT_MODE=disk` so the API reads it; the default in-memory store starts empty.
 
 Warm models ahead of a demo to avoid cold starts:
 
@@ -109,7 +115,8 @@ python scripts/warm_start.py
 ## Testing
 
 ```bash
-pytest tests/
+pytest tests/test_safety.py   # offline; CI runs this
+pytest tests/                 # also includes manual checks that use the network
 ```
 
 ## License
