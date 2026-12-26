@@ -152,8 +152,8 @@ class ConfidenceService:
             weights = {"rag": 0.6, "llm": 0.4}
             overall = weights["rag"] * rag_conf + weights["llm"] * llm_conf
         else:
-            # Fallback to LLM only
-            overall = llm_conf
+            # No evidence at all: never rate it above "low", so it gets reviewed
+            overall = min(llm_conf, 0.5)
 
         # Categorize confidence level
         if overall >= self.high_threshold:

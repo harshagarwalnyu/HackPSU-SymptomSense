@@ -12,7 +12,6 @@ from typing import Literal
 
 import httpx
 import structlog
-import torch
 
 from .config import Settings
 
@@ -33,6 +32,8 @@ class ImagePrediction:
 
 
 def _resolve_device(preferred: str) -> str:
+    import torch
+
     if preferred == "cuda" and torch.cuda.is_available():
         return "cuda"
     return "cpu"
@@ -43,16 +44,14 @@ class LlavaService:
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
-        self.base_url = f"{settings.OLLAMA_BASE_URL.rstrip('/')}/chat/completions"
+        root = settings.OLLAMA_BASE_URL.rstrip("/").removesuffix("/v1")
+        self.base_url = f"{root}/v1/chat/completions"
         self.model = settings.OLLAMA_VISION_MODEL
 
     def predict_from_base64(self, data_url: str) -> ImagePrediction:
         """Analyze image using Llava."""
-        # Extract base64 part
-        if "," in data_url:
-            _, encoded = data_url.split(",", 1)
-        else:
-            encoded = data_url
+        if not data_url.startswith("data:"):
+            data_url = f"data:image/png;base64,{data_url}"
 
         prompt = (
             "Analyze this medical image in detail. "
@@ -63,7 +62,15 @@ class LlavaService:
 
         payload = {
             "model": self.model,
-            "messages": [{"role": "user", "content": prompt, "images": [encoded]}],
+            "messages": [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {"type": "image_url", "image_url": {"url": data_url}},
+                    ],
+                }
+            ],
             "stream": False,
         }
 

@@ -251,6 +251,11 @@ def call_api(text_query: str, image_b64: str | None = None) -> dict:
     return resp.json()
 
 
+def esc(value) -> str:
+    """Neutralise raw HTML from the model, web results or the user."""
+    return str(value).replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;")
+
+
 def render_message(role: str, content: dict | str):
     """Render a chat message bubble."""
     if role == "user":
@@ -262,11 +267,11 @@ def render_message(role: str, content: dict | str):
                 display += " 📎 *[image attached]*"
         else:
             display = content
-        st.markdown(f'<div class="user-msg">{display}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="user-msg">{esc(display)}</div>', unsafe_allow_html=True)
     else:
         # Assistant message
         if isinstance(content, str):
-            st.markdown(f'<div class="assistant-msg">{content}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="assistant-msg">{esc(content)}</div>', unsafe_allow_html=True)
             return
 
         answer = content.get("answer", "")
@@ -277,11 +282,11 @@ def render_message(role: str, content: dict | str):
         confidence = content.get("confidence_profile", {})
 
         # Main answer
-        st.markdown(f'<div class="assistant-msg">{answer}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="assistant-msg">{esc(answer)}</div>', unsafe_allow_html=True)
 
         # Warnings
         for w in warnings:
-            st.markdown(f'<div class="warning-banner">⚠️ {w}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="warning-banner">⚠️ {esc(w)}</div>', unsafe_allow_html=True)
 
         # Confidence
         if confidence:
@@ -300,7 +305,7 @@ def render_message(role: str, content: dict | str):
         # Citations
         if citations:
             badges = "".join(
-                f'<span class="citation-badge">📄 {c.get("label", c) if isinstance(c, dict) else c}</span>'
+                f'<span class="citation-badge">📄 {esc(c.get("label", c) if isinstance(c, dict) else c)}</span>'
                 for c in citations
             )
             st.markdown(f"<div style='margin:6px 0;'>{badges}</div>", unsafe_allow_html=True)
@@ -311,18 +316,20 @@ def render_message(role: str, content: dict | str):
                 for ws in web_sources:
                     title = ws.get("title", "")
                     url = ws.get("url", "#")
+                    if not url.startswith(("http://", "https://")):
+                        url = "#"
                     snippet = ws.get("snippet", "")
                     st.markdown(
                         f'<div class="web-source">'
-                        f'<a href="{url}" target="_blank">{title}</a><br/>'
-                        f'<span style="color:#8b949e;">{snippet}</span>'
+                        f'<a href="{esc(url)}" target="_blank">{esc(title)}</a><br/>'
+                        f'<span style="color:#8b949e;">{esc(snippet)}</span>'
                         f'</div>',
                         unsafe_allow_html=True,
                     )
 
         # Follow-ups
         if follow_ups:
-            chips = "".join(f'<span class="followup-chip">{f}</span>' for f in follow_ups)
+            chips = "".join(f'<span class="followup-chip">{esc(f)}</span>' for f in follow_ups)
             st.markdown(f"<div style='margin:8px 0;'>{chips}</div>", unsafe_allow_html=True)
 
 

@@ -11,10 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend.app.services.ai import GeminiClient, GeminiRetriever
-from backend.app.services.content import chunk_markdown, parse_pdf_to_markdown
-
+from backend.app.ai_service import GeminiClient, GeminiRetriever
 from backend.app.config import Settings
+from backend.app.content_service import chunk_markdown, parse_pdf_to_markdown
 from backend.app.database import ensure_collection, init_qdrant
 from backend.app.observability import configure_logging
 
